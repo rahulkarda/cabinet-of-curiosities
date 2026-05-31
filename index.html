@@ -46,6 +46,7 @@
       top: 0; left: 0; bottom: 0;
       background: rgba(11,10,18,0.92);
       border-right: 1px solid rgba(212,162,76,0.12);
+      -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
@@ -260,20 +261,20 @@
 #flow-field .module-title { font-size: 1.6rem; letter-spacing: 0.04em; margin: 0 0 0.35rem; color: var(--fg); }
 #flow-field .module-desc { color: var(--fg-dim); margin: 0 0 1.1rem; max-width: 60ch; line-height: 1.55; }
 #flow-field .module-body { display: flex; flex-direction: column; gap: 0.85rem; }
-#flow-field .ff-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #07060d; border: 1px solid color-mix(in oklab, var(--fg-dim) 40%, transparent); overflow: hidden; }
+#flow-field .ff-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #07060d; border: 1px solid rgba(122,115,136,0.4); border: 1px solid color-mix(in oklab, var(--fg-dim) 40%, transparent); overflow: hidden; }
 #flow-field .ff-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 #flow-field .ff-overlay { position: absolute; top: 10px; left: 12px; display: flex; gap: 0.5rem; pointer-events: none; }
-#flow-field .ff-tag { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-dim); background: color-mix(in oklab, var(--bg) 70%, transparent); padding: 4px 8px; border: 1px solid color-mix(in oklab, var(--fg-dim) 30%, transparent); }
+#flow-field .ff-tag { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-dim); background: rgba(11,10,18,0.7); background: color-mix(in oklab, var(--bg) 70%, transparent); padding: 4px 8px; border: 1px solid rgba(122,115,136,0.3); border: 1px solid color-mix(in oklab, var(--fg-dim) 30%, transparent); }
 #flow-field .ff-tag em { font-style: normal; color: var(--accent); margin-left: 0.4em; }
 #flow-field .ff-controls { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: center; }
 #flow-field .ff-control { display: inline-flex; align-items: center; gap: 0.6rem; }
 #flow-field .ff-label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-dim); }
 #flow-field .ff-value { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 0.85rem; min-width: 4ch; }
-#flow-field input[type="range"].ff-turb { -webkit-appearance: none; appearance: none; width: 180px; height: 2px; background: color-mix(in oklab, var(--fg-dim) 50%, transparent); outline: none; }
-#flow-field input[type="range"].ff-turb::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent); transition: transform 0.15s ease; }
+#flow-field input[type="range"].ff-turb { -webkit-appearance: none; appearance: none; width: 180px; height: 2px; background: rgba(122,115,136,0.5); background: color-mix(in oklab, var(--fg-dim) 50%, transparent); outline: none; }
+#flow-field input[type="range"].ff-turb::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 4px rgba(212,162,76,0.18); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent); transition: transform 0.15s ease; }
 #flow-field input[type="range"].ff-turb::-webkit-slider-thumb:hover { transform: scale(1.15); }
 #flow-field input[type="range"].ff-turb::-moz-range-thumb { width: 14px; height: 14px; background: var(--accent); border: none; border-radius: 50%; cursor: pointer; }
-#flow-field select.ff-pull { background: var(--bg-alt); color: var(--fg); border: 1px solid color-mix(in oklab, var(--fg-dim) 40%, transparent); padding: 4px 8px; font: inherit; font-size: 0.85rem; letter-spacing: 0.05em; }
+#flow-field select.ff-pull { background: var(--bg-alt); color: var(--fg); border: 1px solid rgba(122,115,136,0.4); border: 1px solid color-mix(in oklab, var(--fg-dim) 40%, transparent); padding: 4px 8px; font: inherit; font-size: 0.85rem; letter-spacing: 0.05em; }
 #flow-field button.ff-reset { background: transparent; color: var(--fg); border: 1px solid var(--accent); padding: 6px 14px; font: inherit; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
 #flow-field button.ff-reset:hover { background: var(--accent); color: var(--bg); }
 /* === boids === */
@@ -1966,7 +1967,11 @@
     canvas.style.height = h + 'px';
   }
   resize();
-  window.addEventListener('resize', resize);
+  var _ftResizeRaf = null;
+  window.addEventListener('resize', function(){
+    if(_ftResizeRaf) cancelAnimationFrame(_ftResizeRaf);
+    _ftResizeRaf = requestAnimationFrame(function(){ _ftResizeRaf = null; resize(); });
+  });
 
   var depth = +depthEl.value;
   var baseAngle = +angleEl.value * Math.PI/180;
@@ -1983,7 +1988,7 @@
          + Math.sin(t*2.1 + seed*0.53) * 0.1;
   }
 
-  function drawBranch(x, y, ang, len, d, maxD, t){
+  function drawBranch(x, y, ang, len, d, maxD, t, colorCache){
     if(d > maxD || len < 0.5) return;
     // wind perturbation grows with depth (canopy moves more than trunk)
     var depthFrac = d / maxD;
@@ -1994,24 +1999,14 @@
 
     var taper = Math.max(0.4, (maxD - d) * 0.9);
     ctx.lineWidth = taper;
-    // color blend: trunk warm fg-dim -> tips accent
-    var mix = depthFrac;
-    // simple hex blend
-    var c1 = hexToRgb(FG_DIM), c2 = hexToRgb(ACCENT);
-    var r = Math.round(c1.r + (c2.r - c1.r) * mix);
-    var g = Math.round(c1.g + (c2.g - c1.g) * mix);
-    var b = Math.round(c1.b + (c2.b - c1.b) * mix);
-    ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.55 + 0.4*(1-mix)) + ')';
+    // color blend: trunk warm fg-dim -> tips accent (use pre-computed cache)
+    ctx.strokeStyle = colorCache[d] || colorCache[colorCache.length - 1];
     ctx.lineCap = 'round';
 
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-
-    if(d === maxD - 0 || (d >= maxD - 1 && Math.random() < 0)){
-      // leaf at tip
-    }
 
     if(d >= maxD - 1){
       // draw leaf at endpoint
@@ -2029,11 +2024,11 @@
       var lenScale = 0.74;
       // small angle variance per-depth deterministic
       var jitter = Math.sin(d * 1.7) * 0.04;
-      drawBranch(x2, y2, localAng - baseAngle + jitter, len * lenScale, d + 1, maxD, t);
-      drawBranch(x2, y2, localAng + baseAngle - jitter, len * (lenScale - 0.02), d + 1, maxD, t);
+      drawBranch(x2, y2, localAng - baseAngle + jitter, len * lenScale, d + 1, maxD, t, colorCache);
+      drawBranch(x2, y2, localAng + baseAngle - jitter, len * (lenScale - 0.02), d + 1, maxD, t, colorCache);
       // occasional middle branch for fullness at higher depths
       if(maxD >= 8 && d > 1 && d < maxD - 2 && (d % 2 === 0)){
-        drawBranch(x2, y2, localAng + (Math.sin(d)*0.15), len * 0.55, d + 2, maxD, t);
+        drawBranch(x2, y2, localAng + (Math.sin(d)*0.15), len * 0.55, d + 2, maxD, t, colorCache);
       }
     }
   }
@@ -2071,7 +2066,18 @@
     // a tiny base sway for the whole tree
     var rootSway = noise(t * 0.0007, 0) * wind * 0.04;
 
-    drawBranch(startX, startY, -Math.PI/2 + rootSway, trunkLen, 0, depth, t);
+    // Build color cache once per frame to avoid redundant hexToRgb calls per branch
+    var c1 = hexToRgb(FG_DIM), c2 = hexToRgb(ACCENT);
+    var colorCache = [];
+    for(var di = 0; di <= depth; di++){
+      var mix = depth > 0 ? di / depth : 0;
+      var cr = Math.round(c1.r + (c2.r - c1.r) * mix);
+      var cg = Math.round(c1.g + (c2.g - c1.g) * mix);
+      var cb = Math.round(c1.b + (c2.b - c1.b) * mix);
+      colorCache[di] = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.55 + 0.4*(1-mix)) + ')';
+    }
+
+    drawBranch(startX, startY, -Math.PI/2 + rootSway, trunkLen, 0, depth, t, colorCache);
 
     rafId = requestAnimationFrame(frame);
   }
@@ -2451,7 +2457,11 @@
     const k = fit(keysCanvas); keysCtx = k.ctx; kw = k.w; kh = k.h;
   }
   resize();
-  window.addEventListener('resize', resize);
+  let _synthResizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (_synthResizeRaf) cancelAnimationFrame(_synthResizeRaf);
+    _synthResizeRaf = requestAnimationFrame(() => { _synthResizeRaf = null; resize(); });
+  });
 
   // Pointer handling on keys
   function pointerToIdx(e) {
@@ -2579,7 +2589,7 @@
       grad.addColorStop(1, botCol);
       keysCtx.fillStyle = grad;
       const pad = 1;
-      const yTop = black ? kh * 0.0 : kh * 0.0;
+      const yTop = 0;
       const hBar = black ? kh * 0.6 : kh;
       keysCtx.fillRect(x + pad, yTop, bw - pad*2, hBar);
 
@@ -3106,8 +3116,11 @@
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
   }
   resize();
-  window.addEventListener('resize', resize);
-
+  let _rdResizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (_rdResizeRaf) cancelAnimationFrame(_rdResizeRaf);
+    _rdResizeRaf = requestAnimationFrame(() => { _rdResizeRaf = null; resize(); });
+  });
   // Interaction
   let dragging = false;
   function pointerPos(e){
@@ -3131,11 +3144,12 @@
   }
   function onUp(){ dragging = false; }
   stage.addEventListener('mousedown', onDown);
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
+  stage.addEventListener('mousemove', onMove);
+  stage.addEventListener('mouseup', onUp);
+  stage.addEventListener('mouseleave', onUp);
   stage.addEventListener('touchstart', onDown, {passive:false});
   stage.addEventListener('touchmove', onMove, {passive:false});
-  window.addEventListener('touchend', onUp);
+  stage.addEventListener('touchend', onUp);
 
   // Controls
   feedInput.addEventListener('input', () => {

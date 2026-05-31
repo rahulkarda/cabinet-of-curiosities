@@ -1,0 +1,21 @@
+# Environment / secrets
+.env
+*.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+digest-bot/node_modules/
+
+# Build output
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

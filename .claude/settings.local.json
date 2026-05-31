@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /tmp/cabinet && echo \"ready\")",
+      "Read(//Users/I528952/Library/CloudStorage/OneDrive-SAPSE/Desktop/BITS Project/**)",
+      "Bash(node build.js)",
+      "Bash(node -e \"const html=require\\('fs'\\).readFileSync\\('index.html','utf8'\\); console.log\\('length:', html.length\\); console.log\\('has doctype:', html.startsWith\\('<!doctype'\\)\\); console.log\\('has style block:', html.includes\\('<style>'\\)\\); console.log\\('has script block:', html.includes\\('<script>'\\)\\); for\\(const id of ['flow-field','boids','game-of-life','fractal-tree','mandelbrot','synth','maze','reaction-diffusion','physarum']\\) { console.log\\(id, 'section:', html.includes\\('id=\\\\\"'+id+'\\\\\"'\\), 'css:', html.includes\\('/* === '+id+' === */'\\), 'getElementById:', html.includes\\(\\\\\"getElementById\\('\\\\\"+id+\\\\\"'\\)\\\\\"\\)\\); }\")",
+      "Bash(node -e \"const fs=require\\('fs'\\); const html=fs.readFileSync\\('/private/tmp/cabinet/index.html','utf8'\\); process.stdout.write\\(JSON.stringify\\({indexHtml: html}\\)\\);\")",
+      "Bash(node -e \"const fs=require\\('fs'\\); const html=fs.readFileSync\\('/private/tmp/cabinet/index.html','utf8'\\); const obj={indexHtml: html}; fs.writeFileSync\\('/private/tmp/cabinet/output.txt', JSON.stringify\\(obj\\)\\); console.log\\('written, bytes:', fs.statSync\\('/private/tmp/cabinet/output.txt'\\).size\\);\")",
+      "Bash(node -e \"const fs=require\\('fs'\\); const html=fs.readFileSync\\('/private/tmp/cabinet/index.html','utf8'\\); console.log\\(html.length\\);\")",
+      "Bash(python3 -c ' *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(python3 -)",
+      "Bash(open \"/Users/I528952/Library/CloudStorage/OneDrive-SAPSE/Desktop/BITS Project/experiment/index.html\")",
+      "Bash(gh auth *)",
+      "Bash(git config *)",
+      "Bash(gh repo *)",
+      "Bash(git init *)",
+      "Bash(git checkout *)",
+      "Bash(git remote *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)",
+      "Bash(gh api *)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('status:', d.get\\('status'\\)\\); print\\('url:', d.get\\('html_url'\\)\\)\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" https://rahulkarda.github.io/cabinet-of-curiosities/)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('main:', d.get\\('main'\\)\\); print\\('scripts:', d.get\\('scripts'\\)\\)\")",
+      "Bash(node src/index.js)",
+      "Bash(curl -s http://localhost:5001/health)",
+      "Bash(curl -s -X POST http://localhost:5001/api/auth/register -H 'Content-Type: application/json' -d '{\"email\":\"test@example.com\",\"password\":\"testpass123\",\"name\":\"Test\"}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(railway status *)",
+      "Bash(curl -s https://safeharbor-production.up.railway.app/health)",
+      "Bash(npm install *)",
+      "Bash(node index.js --now --dry --html)",
+      "Bash(open \"/Users/I528952/Library/CloudStorage/OneDrive-SAPSE/Desktop/BITS Project/experiment/digest-bot/digest-preview.html\")",
+      "Bash(node index.js --now)",
+      "Bash(node index.js --now --dry)",
+      "WebSearch",
+      "Bash(gh secret *)",
+      "Bash(gh workflow *)",
+      "Bash(gh run *)",
+      "Bash(git commit *)"
+    ],
+    "additionalDirectories": [
+      "/private/tmp/cabinet"
+    ]
+  }
+}
